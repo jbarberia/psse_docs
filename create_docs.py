@@ -4,12 +4,14 @@ import psspy
 import pssarrays
 import sliderPy
 import dyntools
+import pssras
 
 modules = [
     psspy,
     pssarrays,
     sliderPy,
-    dyntools
+    dyntools,
+    pssras
 ]
 
 for module in modules:
