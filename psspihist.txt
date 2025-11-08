@@ -1,0 +1,140 @@
+Help on module psspihist:
+
+NAME
+    psspihist
+
+DESCRIPTION
+    PSSE - PI Historian Interface Module
+    Functions in this 'psspihist' Python module help to update PSSE Power Flow Network Case with
+        real time data from PI Historian database. The network data update applied could be
+        for entire case or study subsystem.
+    
+    PSSE saved case must be open before using these functions.
+    
+    To begin, use function template_excel(..) to provide PI Historian database tags
+        for following PSSE Network Elements:
+        Load - active and reactive power (PL and QL)
+        Generator - scheduled voltage and generated MW power (VS and PG)
+        Branch - 1 through 12 ratings (RATE1 through RATE12).
+    
+    Argument Definitions:
+    xlfile    - Excel file name. This could be input name or output name depending on function used.
+    
+    showexcel - Show Excel Spreadsheet when being populated, default=False, Allowed: True or False
+    
+    tagdata   - Python Ordered dictionary where PI Historian Database tags are stored.
+                Its format is as below.
+                tagdata['load'] = {('bus, id') : {'pl':v, 'ql':v}}
+                tagdata['mach'] = {('bus, id') : {'vs':v, 'pg:v}}
+                tagdata['brn']  = {('frmbus, tobus, id'): {'rate1':v, 'rate2':v, ......, 'rate12':v}}
+    
+    pidata    - Python Ordered dictionary of data values retrieved from HDA archive for tags in 'tagdata'.
+                Its format is as below.
+                pidata['load'] = {('bus, id') : {'pl':v, 'ql':v}}
+                pidata['mach'] = {('bus, id') : {'vs':v, 'pg':v}}
+                pidata['brn']  = {('frmbus, tobus, id'): {'rate1':v, 'rate2':v, ......, 'rate12':v}}
+    
+    tagfile    - This in input Excel file, where various equipment tags are defined.
+                 Do not change format of this file, just edit tag data.
+    
+    time_start - Start time of PI Historian time stamp to retrieve data from its database.
+                 It is provided as tuple of integer values defined as: (YYYY, MM, DD, HH, MM, SS)
+    
+    time_end   - End time of PI Historian time stamp to retrieve data from its database.
+                 It is provided as tuple of integer values defined as: (YYYY, MM, DD, HH, MM, SS)
+    
+    aggregate_type - Data aggregate type, see help of function opc_get_available_aggregates(..) for details.
+
+FUNCTIONS
+    apply_pihist_data_to_case(...)
+        Apply PI Historian data to PSSE working case. PSSE case must be opened before using this function.
+    
+    get_hda_data_aggregate(...)
+        Get desired aggregate HDA data.
+        Returns
+            pidata dictionary.
+    
+    get_hda_data_snapshot(...)
+        Get HDA data snapshot.
+        Returns
+            pidata dictionary.
+    
+    get_tag_data(...)
+        Read PI Historian - PSSE Interface Excel template and get all available tag data.
+            tagdata = get_tag_data(xlfile)
+        Returns
+            tagdata dictionary.
+    
+    get_tag_data_options(...)
+        Get subsystem tag data from case tag data dictionary for specified network elements and their data items.
+        Returns
+            subsystem tagdata dictionary.
+        
+        Using keywords specify desired network elements and their data items.
+        Allowed network elements and their allowed data items are:
+            load = ['pl', 'ql']
+            mach = ['vs', 'pg']
+            brn  = ['rate1', 'rate2', ...., 'rate12']
+        
+        Example:
+            tagdata_options = get_tag_data_options(sid, tagdata, load=['pl','ql'], mach=['vs', 'pg'], brn=['rate1', 'rate2'])
+    
+    opc_get_available_aggregates(...)
+        Returns list of available aggregates.
+            agg_list = opc_get_available_aggregates(opc_server, opc_host)
+        Each aggregate consists of a list of three elements:
+            aggregate id, aggregate type and aggregate description
+        Use one of the aggregate type returned by this function as aggregate_type in other functions.
+        Example: agg_list returned could be as below:
+        agg_list = [
+            [1, 'INTERPOLATIVE', 'Retrieve interpolated values.']
+            [4, 'TIMEAVERAGE', 'Retrieve the time weighted average data over the resample interval.']
+            ]
+        In this, aggregate types are 'INTERPOLATIVE', 'TIMEAVERAGE'.
+    
+    preview_excel(...)
+        Preview PSSE data and PI Historian data in Excel Spreadsheet.
+            PSSE case must be opened and subsystem defined before using this function.
+        sid    - Provide previously defined subsystem.
+        xlfile - Output Excel file name
+        Returns
+            Saved Excel file name.
+    
+    run(...)
+        Get PI HDA data for specified tags and then either preview or apply HDA data to working case. This function
+                a) reads tag data Excel file (tagfile)
+                b) gets HDA data for specified tags
+                c) previews HDA data in Excel OR applies HDA data to working case.
+        Allowed keywords are:
+            opc_class
+            opc_client
+            preview - allowed values, True or False
+                    = True, just see HDA and PSSE case data in Excel file
+                    = False, apply HDA data to PSSE working case
+        
+        Following keywords are used to specify desired network elements and their data items.
+        Allowed network elements and their allowed data items are:
+            load = ['pl', 'ql']
+            mach = ['vs', 'pg']
+            brn  = ['rate1', 'rate2', ...., 'rate12']
+        
+        Example:
+            run(opc_host, opc_server, tagfile, time_start, time_end, aggregate_type, sid,
+                preview=True,
+                load=['pl','ql'], mach=['vs', 'pg'], brn=['rate1', 'rate2'])
+    
+    template_excel(...)
+        Create PI Historian - PSSE Interface template in Excel Spreadsheet.
+            PSSE case must be opened and subsystem defined before using this function.
+        sid    - Provide previously defined subsystem.
+        xlfile - Output Excel file name
+        Returns
+            Saved Excel file name.
+
+DATA
+    __test__ = {}
+
+FILE
+    c:\program files (x86)\pti\psse34\psspy39\psspihist.cp39-win32.pyd
+
+

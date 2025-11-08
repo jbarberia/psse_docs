@@ -5,13 +5,15 @@ import pssarrays
 import sliderPy
 import dyntools
 import pssras
+import psspihist
 
 modules = [
     psspy,
     pssarrays,
     sliderPy,
     dyntools,
-    pssras
+    pssras,
+    psspihist,
 ]
 
 for module in modules:
